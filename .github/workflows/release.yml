@@ -1,0 +1,34 @@
+name: release
+
+# The APK is signed offline (the key is not in this public repo). This checks it and publishes it as vN (N = versionCode).
+on:
+  push:
+    branches: [main]
+    paths: ["LebenInDE.apk"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read and check version
+        run: |
+          T=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$T/apksigner" verify --print-certs LebenInDE.apk | grep -q 1e802610562f2a9478db7a4bbf7ba82f79b0ffcf04cf27fb0d9e61780717fba9 || { echo "::error::APK is not signed with the Leben in DE key"; exit 1; }
+          N=$("$T/aapt2" dump badging LebenInDE.apk | sed -nE "s/^package:.*versionCode='([0-9]+)'.*/\1/p")
+          [ -n "$N" ] || exit 1
+          echo "N=$N" >> "$GITHUB_ENV"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.N }}
+          name: Leben in DE 1.0.${{ env.N }}
+          body: |
+            📘 Leben in DE — German citizenship test: 300 questions + 10 for NRW, in topic sections, with German audio.
+            📱 Install from JAMA, or download LebenInDE.apk on the phone.
+            Designed by Muhammad Toffaha
+          files: LebenInDE.apk
+          make_latest: true
