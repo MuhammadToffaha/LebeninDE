@@ -1,5 +1,5 @@
 # 📘 Leben in DE
-German citizenship test app (Android 8+): 300 general questions + 10 for NRW, 16 topic sections, cards, quizzes, mock exam (33 questions, 60 min), German audio. Arabic interface. Works offline. Unofficial.
+German citizenship test app (Android 8+): 300 general questions + 10 for NRW, 16 topic sections (each shown whole, question + answer together), cards, quizzes, mock exam (33 questions, 60 min), German audio. Arabic interface. Works offline. Unofficial.
 
 **Install:** from JAMA, or download `LebenInDE.apk` from Releases. Designed by Muhammad Toffaha
 

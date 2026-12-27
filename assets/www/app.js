@@ -5,8 +5,8 @@ let S={ok:{},bad:{},star:{},ex:[],pos:{},cfg:{}};
 try{const r=localStorage.getItem('leben');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.cfg=Object.assign({},DEF,S.cfg);
 const save=()=>{try{localStorage.setItem('leben',JSON.stringify(S))}catch(e){}};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const P={home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',card:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/>',quiz:'<path d="M9 6h12M9 12h12M9 18h12M3 6l1.5 1.5L7 5M3 12l1.500 1.5L7 11M3 18l1.500 1.500L7 17"/>',exam:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',list:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',snd:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>',star:'<path class="st" d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',play:'<path d="M7 4v16l13-8z"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>'};
+const esc=s=>String(s).replace(/ (…|\.\.\.)/g,'\u00a0$1').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P={home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',card:'<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/>',quiz:'<path d="M9 6h12M9 12h12M9 18h12M3 6l1.5 1.5L7 5M3 12l1.500 1.5L7 11M3 18l1.500 1.500L7 17"/>',exam:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',list:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',snd:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>',star:'<path class="st" d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',play:'<path d="M7 4v16l13-8z"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 
@@ -23,50 +23,50 @@ const Snd={stop(){tk++;cb=null;try{N?N.stop():speechSynthesis.cancel()}catch(e){
 const qtext=q=>q.q,atext=q=>q.o[q.c];
 
 /* scopes */
-const SECS=SEC.map((x,i)=>{const set=new Set(x.q),les=[];for(let k=0;k<x.q.length;k+=10)les.push(x.q.slice(k,k+10));if(les.length>1&&les[les.length-1].length<5){const l=les.pop();les[les.length-1]=les[les.length-1].concat(l)}return{id:'s'+i,n:x.a,d:x.d,f:q=>set.has(q.i),les:les.map((l,k)=>({id:`s${i}.${k}`,n:`${x.a}، درس ${k+1}`,ids:l,f:q=>l.includes(q.i)}))}});
-const SC={all:{n:'كل الأسئلة',f:()=>true},bad:{n:'أخطائي',f:q=>S.bad[q.i]},star:{n:'المحفوظة',f:q=>S.star[q.i]},neu:{n:'لم أتقنها بعد',f:q=>!S.ok[q.i]}};SECS.forEach(x=>{SC[x.id]=x;SC[x.id+'b']={n:'أخطاء: '+x.n,f:q=>x.f(q)&&S.bad[q.i]};x.les.forEach(l=>SC[l.id]=l)});
+const SECS=SEC.map((x,i)=>{const set=new Set(x.q);return{id:'s'+i,n:x.a,d:x.d,f:q=>set.has(q.i)}});
+const SC={all:{n:'كل الأسئلة',f:()=>true},bad:{n:'أخطائي',f:q=>S.bad[q.i]},star:{n:'المحفوظة',f:q=>S.star[q.i]},neu:{n:'لم أتقنها بعد',f:q=>!S.ok[q.i]}};SECS.forEach(x=>{SC[x.id]=x;SC[x.id+'b']={n:'أخطاء: '+x.n,f:q=>x.f(q)&&S.bad[q.i]}});
 const num=i=>i>300?'NRW '+(i-300):i;
 const know=(q,y)=>{if(y){S.ok[q.i]=1;delete S.bad[q.i]}else{S.bad[q.i]=1;delete S.ok[q.i]}save()};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
-let sec=0,R=null,cur='home',scope='all',L=[],ix=0,show=false,auto=false,pick=null,ord=null,T=null,E=null,term='';
+let sec=0,R=null,cur='home',scope='all',L=[],ix=0,auto=false,pick=null,ord=null,T=null,E=null,term='';
 function nav(){const t=[['home','الرئيسية','home'],['cards','بطاقات','card'],['quiz','تدريب','quiz'],['exam','امتحان','exam'],['list','بحث','list']];
  $('#nav').innerHTML=t.map(x=>`<button data-a="go:${x[0]}" class="${(cur===x[0]||(cur==='sec'&&x[0]==='home'))?'on':''}">${ic(x[2])}${x[1]}</button>`).join('');$('#nav').style.display=(E&&!E.done&&cur==='exam')?'none':''}
-function go(p){Snd.stop();auto=false;keep(false);cur=p;pick=null;show=false;if(p==='cards'||p==='quiz')load(scope);({home,cards,quiz,exam,list,cfg,sec:secV})[p]();nav();V.scrollTop=0}
+function go(p){Snd.stop();auto=false;keep(false);cur=p;pick=null;if(p==='cards'||p==='quiz')load(scope);({home,cards,quiz,exam,list,cfg,sec:secV})[p]();nav();V.scrollTop=0}
 const keep=b=>{try{N&&N.keepOn(b)}catch(e){}};
-function load(s){scope=s;L=Q.filter(SC[s].f);ix=Math.min(S.pos[cur+s]||0,Math.max(0,L.length-1));pick=null;ord=null;show=false;R={n:0,ok:0}}
+function load(s){scope=s;L=Q.filter(SC[s].f);ix=Math.min(S.pos[cur+s]||0,Math.max(0,L.length-1));pick=null;ord=null;R={n:0,ok:0}}
 const spk=(k,l)=>`<button class="ib" data-a="${k}" aria-label="${l}">${ic('snd')}</button>`;
 const starB=q=>`<button class="ib ${S.star[q.i]?'on':''}" data-a="star:${q.i}" aria-label="حفظ السؤال">${ic('star')}</button>`;
 const qBody=q=>`<div class="de"><mark>${esc(q.k)}</mark><p class="q">${esc(q.q)}</p></div>${q.m?`<img class="im" alt="" src="img/${q.m}.webp">`:''}${S.cfg.ar?`<div class="ar">${esc(q.aq)}</div>`:''}`;
 const ansB=q=>`<div class="ans"><div class="de">${esc(q.o[q.c])}</div>${S.cfg.ar?`<div class="a2">${esc(q.aa)}</div>`:''}</div>`;
 
 function home(){const k=Q.filter(q=>S.ok[q.i]).length,b=Object.keys(S.bad).length,st=Object.keys(S.star).length,e=S.ex[S.ex.length-1];
- V.innerHTML=`<div class="top"><h1 dir="ltr" style="text-align:right">Leben in DE</h1><button class="ib" data-a="go:cfg" aria-label="الإعدادات">${ic('gear')}</button></div>
+ V.innerHTML=`<div class="top"><h1 dir="ltr" class="lg"><img src="logo.svg" alt="">Leben in DE</h1><button class="ib" data-a="go:cfg" aria-label="الإعدادات">${ic('gear')}</button></div>
  <section class="card"><div class="big">${k} <span class="s" style="font-weight:400">من 310 أتقنتها</span></div><div class="bar" style="margin:14px 0 16px"><i style="width:${k/3.1}%"></i></div>
  <button class="b p" data-a="start:cards:neu" ${k===310?'disabled':''}>${k?'كمّل المراجعة':'ابدأ المراجعة'}</button>
  <div class="row"><button class="b no" data-a="start:quiz:bad" ${b?'':'disabled'}>أخطائي (${b})</button><button class="b" data-a="start:cards:star" ${st?'':'disabled'}>المحفوظة (${st})</button></div></section>
  ${e?`<p class="s" style="margin:14px 4px 0">آخر امتحان: ${e.s} من 33، ${e.s>=17?'ناجح':'لم تنجح بعد'}</p>`:''}
  <h2>الأقسام</h2><div class="set">${SECS.map((r,i)=>{const a=Q.filter(r.f),o=a.filter(q=>S.ok[q.i]).length;return`<button class="card" data-a="sec:${i}"><span><b>${i+1}. ${r.n}</b><br><span class="s" dir="ltr">${r.d}</span></span><span class="s">${o===a.length?'<b style="color:var(--ok)">مكتمل</b>':`${o} من ${a.length}`}</span><span class="bar"><i style="width:${o/a.length*100}%"></i></span></button>`}).join('')}</div>`}
-function secV(){const x=SECS[sec],a=Q.filter(x.f),o=a.filter(q=>S.ok[q.i]).length,b=a.filter(q=>S.bad[q.i]).length;
+function secV(){const x=SECS[sec],a=Q.filter(x.f),b=a.filter(q=>S.bad[q.i]).length,o=a.filter(q=>S.ok[q.i]).length;
  V.innerHTML=`<div class="top"><div><h1>${x.n}</h1><span class="s" dir="ltr">${x.d}</span></div><button class="ib" data-a="go:home" aria-label="رجوع للأقسام">${ic('x')}</button></div>
- <div class="s" style="margin-bottom:8px">أتقنت ${o} من ${a.length}</div><div class="bar"><i style="width:${o/a.length*100}%"></i></div>
- <h2>الدروس</h2><div style="display:grid;gap:12px">${x.les.map((l,k)=>{const c=l.ids.filter(i=>S.ok[i]).length;return`<section class="card"><div class="hd" style="margin:0 0 4px"><span class="n">درس ${k+1}</span><span class="s">${c===l.ids.length?'<b style="color:var(--ok)">مكتمل</b>':`${c} من ${l.ids.length}`}</span></div><div class="de s">${l.ids.slice(0,3).map(i=>esc(Q[i-1].k)).join(' · ')} …</div><div class="row"><button class="b p" data-a="fresh:cards:${l.id}">احفظ</button><button class="b" data-a="fresh:quiz:${l.id}">اختبر نفسك</button></div></section>`}).join('')}</div>
- ${x.les.length>1?`<h2>القسم كله</h2><div class="row" style="margin-top:0"><button class="b" data-a="fresh:cards:${x.id}">راجع الكل</button><button class="b" data-a="fresh:quiz:${x.id}">اختبار القسم</button></div>`:''}<div class="row"><button class="b no" data-a="fresh:quiz:${x.id}b" ${b?'':'disabled'}>أخطاء القسم (${b})</button></div>`}
-function doneV(){Snd.stop();S.pos[cur+scope]=0;save();const m=/^s(\d+)(?:\.(\d+))?/.exec(scope),x=m&&SECS[m[1]],nx=x&&m[2]!=null&&x.les[+m[2]+1],qz=cur==='quiz';
- V.innerHTML=`<h1>${esc(SC[scope].n)}</h1><section class="card" style="margin-top:16px;text-align:center">${qz?`<div class="big" style="color:var(${R.ok>=R.n*.8?'--ok':'--no'})">${R.ok} من ${R.n}</div><p>${R.ok===R.n?'كل إجاباتك صحيحة':R.ok>=R.n*.8?'ممتاز، راجع أخطاءك مرة':'راجع البطاقات ثم أعد الاختبار'}</p>`:'<p style="font-weight:700;margin-top:0">خلصت البطاقات. اختبر نفسك فيها الآن.</p>'}
- <button class="b p" data-a="fresh:${qz&&nx?'cards:'+nx.id:'quiz:'+scope}">${qz&&nx?'الدرس التالي':qz?'أعد الاختبار':'اختبر نفسك'}</button><div class="row">${qz&&nx?`<button class="b" data-a="fresh:quiz:${scope}">أعد الاختبار</button>`:`<button class="b" data-a="fresh:cards:${scope}">راجع البطاقات</button>`}</div><div class="row"><button class="b" data-a="${x?'sec:'+m[1]:'go:home'}">${x?'رجوع للقسم':'الرئيسية'}</button></div></section>`;V.scrollTop=0}
+ <div class="s" id="sp" style="margin-bottom:8px">${a.length} سؤال، أتقنت ${o}</div><div class="bar"><i id="sb" style="width:${o/a.length*100}%"></i></div>
+ <div class="row"><button class="b p" data-a="fresh:cards:${x.id}">بطاقة بطاقة</button><button class="b" data-a="fresh:quiz:${x.id}">اختبر نفسك</button></div>${b?`<div class="row"><button class="b no" data-a="fresh:quiz:${x.id}b">أخطاء القسم (${b})</button></div>`:''}
+ <div class="qs">${a.map(q=>`<section class="card" id="q${q.i}"><div class="hd"><span class="n">سؤال ${num(q.i)}</span><button class="ib" data-a="ls:${q.i}" aria-label="اسمع السؤال والإجابة">${ic('snd')}</button>${starB(q)}<button class="ib kn ${S.ok[q.i]?'on':''}" data-a="kn:${q.i}" aria-label="عارفها" aria-pressed="${!!S.ok[q.i]}">${ic('ok')}</button></div>${qBody(q)}${ansB(q)}</section>`).join('')}</div>`}
+function doneV(){Snd.stop();S.pos[cur+scope]=0;save();const m=/^s(\d+)/.exec(scope),nx=m&&SECS[+m[1]+1],qz=cur==='quiz';
+ V.innerHTML=`<h1>${esc(SC[scope].n)}</h1><section class="card" style="margin-top:16px;text-align:center">${qz?`<div class="big" style="color:var(${R.ok>=R.n*.8?'--ok':'--no'})">${R.ok} من ${R.n}</div><p>${R.ok===R.n?'كل إجاباتك صحيحة':R.ok>=R.n*.8?'ممتاز، راجع أخطاءك مرة':'راجع الأسئلة ثم أعد الاختبار'}</p>`:'<p style="font-weight:700;margin-top:0">خلصت البطاقات. اختبر نفسك فيها الآن.</p>'}
+ ${qz&&nx?`<button class="b p" data-a="sec:${+m[1]+1}">القسم التالي: ${nx.n}</button><div class="row"><button class="b" data-a="fresh:quiz:${scope}">أعد الاختبار</button></div>`:`<button class="b p" data-a="fresh:quiz:${scope}">${qz?'أعد الاختبار':'اختبر نفسك'}</button>`}<div class="row"><button class="b" data-a="${m?'sec:'+m[1]:'go:home'}">${m?'رجوع للقسم':'الرئيسية'}</button></div></section>`;V.scrollTop=0}
 
 const seg=()=>/^s\d/.test(scope)?`<div class="seg"><button data-a="sec:${parseInt(scope.slice(1))}">${esc(SC[scope].n)}</button></div>`:`<div class="seg">${['all','neu','bad','star'].map(s=>`<button data-a="scope:${s}" class="${scope===s?'on':''}">${SC[s].n}</button>`).join('')}<button data-a="go:home">الأقسام</button></div>`;
 const empty=()=>`<div class="card" style="text-align:center"><b>${scope==='bad'?'لا توجد أخطاء':scope==='star'?'لم تحفظ أسئلة بعد':'أتقنت كل الأسئلة'}</b><p class="s">${scope==='star'?'اضغط النجمة على أي سؤال ليظهر هنا.':'اختر مجموعة أخرى من فوق.'}</p></div>`;
 
 function cards(){const q=L[ix];if(!q){V.innerHTML=seg()+empty();return}
  V.innerHTML=(auto?'':seg())+`<div class="hd"><span class="n">سؤال ${num(q.i)} <span class="s">(${ix+1} من ${L.length})</span></span><button class="ib ${auto?'on':''}" data-a="auto" aria-label="${auto?'إيقاف الاستماع':'استماع متواصل'}">${ic(auto?'stop':'play')}</button>${spk('sq','اسمع السؤال')}${starB(q)}</div>
- <div class="card">${qBody(q)}${show?ansB(q):''}</div>
- ${auto?'<p class="s" style="text-align:center">استماع متواصل: السؤال ثم الإجابة ثم التالي</p>':show?`<div class="row"><button class="b" data-a="sa">${ic('snd')} اسمع الإجابة</button></div><div class="row"><button class="b no" data-a="know:0">لسه</button><button class="b ok" data-a="know:1">عارفها</button></div>`:`<div class="row"><button class="b p" data-a="show">أظهر الإجابة</button></div>`}
+ <div class="card">${qBody(q)}${ansB(q)}</div>
+ ${auto?'<p class="s" style="text-align:center">استماع متواصل: السؤال ثم الإجابة ثم التالي</p>':`<div class="row"><button class="b" data-a="sa">${ic('snd')} اسمع الإجابة</button></div><div class="row"><button class="b no" data-a="know:0">لسه</button><button class="b ok" data-a="know:1">عارفها</button></div>`}
  <div class="row"><button class="b" data-a="mv:-1" ${ix?'':'disabled'}>السابق</button><button class="b" data-a="mv:1" ${ix<L.length-1?'':'disabled'}>التالي</button></div>`}
-function heard(){const q=L[ix];if(q&&S.cfg.sq&&!auto)Snd.say(qtext(q))}
-function move(d){Snd.stop();ix=Math.max(0,Math.min(L.length-1,ix+d));S.pos[cur+scope]=ix;save();show=false;pick=null;ord=null;cur==='cards'?cards():quiz();V.scrollTop=0;heard()}
-function autoRun(){const q=L[ix];if(!auto||!q)return;show=false;cards();V.scrollTop=0;Snd.say(qtext(q),()=>{if(!auto)return;setTimeout(()=>{if(!auto)return;show=true;cards();const c=$('.ans');c&&c.scrollIntoView({block:'nearest'});Snd.say(atext(q),()=>setTimeout(()=>{if(!auto)return;if(ix<L.length-1){ix++;S.pos[cur+scope]=ix;save();autoRun()}else{auto=false;keep(false);cards()}},1400))},900)})}
+function heard(){const q=L[ix],c=S.cfg;if(!q||auto)return;const a=()=>Snd.say(atext(q));if(cur==='cards'&&c.sa)c.sq?Snd.say(qtext(q),()=>setTimeout(()=>L[ix]===q&&cur==='cards'&&a(),500)):a();else if(c.sq)Snd.say(qtext(q))}
+function move(d){Snd.stop();ix=Math.max(0,Math.min(L.length-1,ix+d));S.pos[cur+scope]=ix;save();pick=null;ord=null;cur==='cards'?cards():quiz();V.scrollTop=0;heard()}
+function autoRun(){const q=L[ix];if(!auto||!q)return;cards();V.scrollTop=0;Snd.say(qtext(q),()=>{if(!auto)return;setTimeout(()=>{if(!auto)return;const c=$('.ans');c&&c.scrollIntoView({block:'nearest'});Snd.say(atext(q),()=>setTimeout(()=>{if(!auto)return;if(ix<L.length-1){ix++;S.pos[cur+scope]=ix;save();autoRun()}else{auto=false;keep(false);cards()}},1400))},900)})}
 
 function quiz(){const q=L[ix];if(!q){V.innerHTML=seg()+empty();return}
  if(!ord)ord=S.cfg.shuf&&!q.m?shuf([0,1,2,3]):[0,1,2,3];
@@ -93,7 +93,7 @@ function list(){V.innerHTML=`<input id="f" type="search" placeholder="كلمة �
 
 function cfg(){const c=S.cfg,sw=(k,t,s)=>`<button class="sw" role="switch" aria-checked="${!!c[k]}" data-a="tg:${k}"><span>${t}${s?`<br><span class="s">${s}</span>`:''}</span><span class="t ${c[k]?'on':''}"></span></button>`;
  V.innerHTML=`<div class="top"><h1>الإعدادات</h1><button class="ib" data-a="go:home" aria-label="إغلاق">${ic('x')}</button></div>
- <h2>الصوت</h2><div class="card" style="padding:4px 18px">${sw('sq','نطق السؤال تلقائيًا','عند فتح كل سؤال')}${sw('sa','نطق الإجابة تلقائيًا','عند ظهور الإجابة الصحيحة')}</div>
+ <h2>الصوت</h2><div class="card" style="padding:4px 18px">${sw('sq','نطق السؤال تلقائيًا','عند فتح كل سؤال')}${sw('sa','نطق الإجابة تلقائيًا','في البطاقات وبعد الإجابة في التدريب')}</div>
  <p class="s" style="margin:14px 4px 8px">سرعة الصوت</p><div class="seg">${[[.7,'بطيء'],[.9,'متوسط'],[1.05,'عادي']].map(r=>`<button data-a="rate:${r[0]}" class="${c.rate===r[0]?'on':''}">${r[1]}</button>`).join('')}<button data-a="test">جرّب الصوت</button></div>
  ${N?'<button class="b" data-a="tts">تثبيت الصوت الألماني</button>':''}
  <h2>العرض</h2><div class="card" style="padding:4px 18px">${sw('ar','الترجمة العربية')}${sw('dark','الوضع الليلي')}${sw('shuf','خلط ترتيب الإجابات','في التدريب فقط')}</div>
@@ -106,8 +106,8 @@ function look(){const c=S.cfg;if(c.dark===null)c.dark=matchMedia('(prefers-color
 
 const A={go,scope(s){Snd.stop();load(s);cur==='cards'?cards():quiz();heard()},sec(i){sec=+i;go('sec')},fresh(p,s){S.pos[p+s]=0;scope=s;go(p);heard()},start(p,s){scope=s;go(p);heard()},
  sq(){Snd.say(qtext(cur==='exam'?E.q[E.i]:L[ix]))},sa(){Snd.say(atext(L[ix]))},
- star(i){S.star[i]?delete S.star[i]:S.star[i]=1;save();cur==='cards'?cards():quiz()},
- show(){show=true;cards();$('.ans').scrollIntoView({block:'nearest'});S.cfg.sa&&Snd.say(atext(L[ix]))},
+ star(i){S.star[i]?delete S.star[i]:S.star[i]=1;save();if(cur==='sec'){const b=$(`#q${i} [data-a^="star"]`);b.classList.toggle('on',!!S.star[i]);return}cur==='cards'?cards():quiz()},
+ kn(i){const q=Q[i-1];if(S.ok[i]){delete S.ok[i];save()}else know(q,1);const b=$(`#q${i} .kn`);b.classList.toggle('on',!!S.ok[i]);b.setAttribute('aria-pressed',!!S.ok[i]);const a=Q.filter(SECS[sec].f),o=a.filter(q=>S.ok[q.i]).length;$('#sp').textContent=`${a.length} سؤال، أتقنت ${o}`;$('#sb').style.width=o/a.length*100+'%'},
  know(y){know(L[ix],+y);if(ix<L.length-1)move(1);else doneV()},
  mv(d){move(+d)},auto(){auto=!auto;keep(auto);if(auto)autoRun();else{Snd.stop();cards()}},
  pick(j){pick=+j;const q=L[ix];R.n++;if(pick===q.c)R.ok++;know(q,pick===q.c);quiz();$('#nx').scrollIntoView({block:'nearest'});S.cfg.sa&&Snd.say(atext(q))},

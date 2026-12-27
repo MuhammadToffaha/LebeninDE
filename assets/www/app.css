@@ -32,3 +32,5 @@ input{font:inherit;width:100%;min-height:54px;border-radius:15px;border:1px soli
 nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px}nav button{flex:1;display:grid;justify-items:center;gap:1px;min-height:56px;font-size:14px;color:var(--sub);align-content:center;border-radius:12px}nav .on{color:var(--ink);font-weight:700}nav .on svg{stroke-width:2.8}
 #toast{position:fixed;bottom:88px;left:20px;right:20px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 18px;text-align:center;opacity:0;pointer-events:none;transition:.2s}#toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.qs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px}.kn.on{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.lg{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-direction:row-reverse}.lg img{width:44px;height:44px;border-radius:12px}

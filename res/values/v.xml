@@ -1,1 +1,1 @@
-<resources><color name="ic">#17181a</color><style name="T" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/ic</item><item name="android:colorAccent">#0b6b35</item></style></resources>
+<resources><color name="ic">#17181a</color><color name="logo">#ffdf4a</color><style name="T" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/ic</item><item name="android:colorAccent">#0b6b35</item></style></resources>
